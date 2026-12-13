@@ -292,13 +292,13 @@ func TestFetchExhaustedRetriesAndSubmitErrors(t *testing.T) {
 	if _, err := c.FetchEpisode(context.Background(), idTarget(ItemKindEpisode, "1", "", ""), 1, 1, 0); err == nil {
 		t.Fatal("expected rate limit exhaustion")
 	}
-	if _, err := c.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1), Type: "movie", Segment: "intro"}); err == nil {
+	if _, err := c.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1), Type: "movie", Segment: "intro"}, ""); err == nil {
 		t.Fatal("expected submit rate limit")
 	}
 
 	c2 := NewClient("")
 	c2.SetBaseURL(srv.URL)
-	if _, err := c2.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1)}); err == nil {
+	if _, err := c2.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1)}, ""); err == nil {
 		t.Fatal("expected missing api key")
 	}
 	if _, err := c2.fetchUserStats(context.Background()); err == nil {
@@ -312,7 +312,7 @@ func TestClientInvalidRequestURLs(t *testing.T) {
 	if _, err := c.FetchMovie(context.Background(), idTarget(ItemKindMovie, "1", "", ""), 0); err == nil {
 		t.Fatal("expected fetch request creation error")
 	}
-	if _, err := c.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1), Type: "movie", Segment: "intro"}); err == nil {
+	if _, err := c.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1), Type: "movie", Segment: "intro"}, ""); err == nil {
 		t.Fatal("expected submit request creation error")
 	}
 	if _, err := c.fetchUserStats(context.Background()); err == nil {
@@ -346,7 +346,7 @@ func TestFetchServerErrorExhaustedAndStatsErrors(t *testing.T) {
 	if _, err := c.fetchUserStats(context.Background()); err == nil {
 		t.Fatal("expected stats http error")
 	}
-	if _, err := c.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1), Type: "movie", Segment: "intro"}); err == nil {
+	if _, err := c.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1), Type: "movie", Segment: "intro"}, ""); err == nil {
 		t.Fatal("expected submit http error")
 	}
 
@@ -358,7 +358,7 @@ func TestFetchServerErrorExhaustedAndStatsErrors(t *testing.T) {
 	if _, err := c.fetchUserStats(context.Background()); err == nil {
 		t.Fatal("expected stats decode error")
 	}
-	if _, err := c.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1), Type: "movie", Segment: "intro"}); err == nil {
+	if _, err := c.submitSegment(context.Background(), submitRequest{TmdbID: ptrInt64(1), Type: "movie", Segment: "intro"}, ""); err == nil {
 		t.Fatal("expected submit decode error")
 	}
 }
